@@ -3,18 +3,20 @@ import random
 def print_board(board):
     for row in board:
         print(" | ".join(row))
-        print("-" * 9)
+        print("-" * (4 * len(row) - 1))
 
-def check_winner(board,player):
+def check_winner(board, player):
+    n = len(board)
+
     for row in board:
-        if row[0]==row[1]==row[2]==player:
+        if all(cell == player for cell in row):
             return True
 
-    for col in range(3):
-        if board[0][col]==board[1][col]==board[2][col]==player:
+    for col in range(n):
+        if all(board[row][col] == player for row in range(n)):
             return True
 
-    if board[0][0]==board[1][1]==board[2][2]==player or board[0][2]==board[1][1]==board[2][0]==player:
+    if all(board[i][i] == player for i in range(n)) or all(board[i][n-i-1] == player for i in range(n)):
         return True
 
     return False
@@ -27,9 +29,10 @@ def is_full(board):
 
 def get_available_moves(board):
     available_moves = []
+    n = len(board)
 
-    for i in range(3):
-        for j in range(3):
+    for i in range(n):
+        for j in range(n):
             if board[i][j] == ' ':
                 available_moves.append((i, j))
     return available_moves
@@ -39,9 +42,9 @@ def agent_move(board):
     return random.choice(available_input)
 
 def tic_tac_toe():
-    board = [[' ', ' ', ' '],
-             [' ', ' ', ' '],
-             [' ', ' ', ' ']]
+    n = int(input("Enter board dimension (N): "))
+
+    board = [[' ' for _ in range(n)] for _ in range(n)]
 
     current_player = 'X'
     human_player = 'O'
@@ -60,11 +63,11 @@ def tic_tac_toe():
                 move_input = input("Enter your row and column : ")
                 move = tuple(map(int, move_input.split()))
 
-                if len(move) != 2 or not (0 <= move[0] <= 2 and 0 <= move[1] <= 2):
+                if len(move) != 2 or not (0 <= move[0] < n and 0 <= move[1] < n):
                     raise ValueError
 
             except ValueError:
-                print("Invalid input. Enter two numbers between 0 and 2.")
+                print(f"Invalid input. Enter two numbers between 0 and {n-1}.")
                 continue
 
         if board[move[0]][move[1]] == ' ':
